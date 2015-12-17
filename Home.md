@@ -11,36 +11,33 @@ Component loader was designed to trigger events when binding is complete for a g
 The most basic way to use the component loader, is by instantiating a `Reference` object and returning this object in the `attached` handler for your component. In the example below, a `test-panel` component is loaded when the page is shown. `tpRef` is created with a `completedCallback`, which is executed when the `test-panel` binding occurs for `attached` binding.  From within the completed callback, a reference to the child component's view model is provided as the first parameter.
 
 HTML:
-`<div id="ko-div">
-  Status: <span data-bind="text: loading() ? 'Loading' : 'Done'"></span>
-  <br><br>
-  <test-panel></test-panel>
-</div>
-`
+    <div id="ko-div">
+      Status: <span data-bind="text: loading() ? 'Loading' : 'Done'"></span>
+      <br><br>
+      <test-panel></test-panel>
+    </div>
 
 JS:
-`var pageModel = { 
-  loading: ko.observable(true), 
-  completedCallback: function (childRef) { 
-  	pageModel.loading(false); 
-  	childRef.testValue(childRef.testValue()+1);  
-  }
-};
+    var pageModel = { 
+      loading: ko.observable(true), 
+      completedCallback: function (childRef) { 
+        pageModel.loading(false); 
+        childRef.testValue(childRef.testValue()+1);  
+      }
+    };
 
-var tpRef = ko.componentLoader.ref.child({ completedCallback: pageModel.completedCallback});
-var tpModel = { 
-  attached: function(element) { return tpRef; },
-  testValue: ko.observable(5)
-};
+    var tpRef = ko.componentLoader.ref.child({ completedCallback: pageModel.completedCallback});
+    var tpModel = { 
+      attached: function(element) { return tpRef; },
+      testValue: ko.observable(5)
+    };
 
-ko.components.register('test-panel', {
-    viewModel: function() { return tpModel; },
-    template: '<div data-bind="attached: true">Test Panel<br>From Code <span data-bind="text: testValue"></span></div>'
-});
+    ko.components.register('test-panel', {
+        viewModel: function() { return tpModel; },
+        template: '<div data-bind="attached: true">Test Panel<br>From Code <span data-bind="text: testValue"></span></div>'
+    });
 
-ko.componentLoader.setOptions({ verbose: true });
-ko.applyBindings(pageModel, $('#ko-div')[0]);
-`
-
+    ko.componentLoader.setOptions({ verbose: true });
+    ko.applyBindings(pageModel, $('#ko-div')[0]);
 
 See [FsFiddle - Basic Example](https://jsfiddle.net/ericeschenbach/487hp5zf/embedded/result/) for a live demo.
